@@ -33,9 +33,21 @@ const getMyEnrollments = async (studentId) => {
     .sort({ createdAt: -1 });
 };
 
-const completeLesson = async (enrollId, lessonId) => {
-  const enrollment = await Enrollment.findById(enrollId);
+const completeLesson = async (studentId, enrollId, lessonId) => {
+  // only the student who owns the enrollment can update it
+  const enrollment = await Enrollment.findOne({ _id: enrollId, student: studentId });
   if (!enrollment) throw new Error("Enrollment not found");
+
+  const course = await Course.findById(enrollment.course);
+  if (!course) throw new Error("Course not found");
+
+  // lessonId must belong to this course
+  const lessonExists =
+    !!lessonId &&
+    course.syllabus.some((mod) =>
+      mod.lessons.some((lesson) => String(lesson._id) === String(lessonId))
+    );
+  if (!lessonExists) throw new Error("Lesson not found in this course");
 
   // avoid duplicates
   const alreadyDone = enrollment.progress.completedLessons
@@ -47,7 +59,6 @@ const completeLesson = async (enrollId, lessonId) => {
   }
 
   // calculate percent
-  const course = await Course.findById(enrollment.course);
   const totalLessons = course.syllabus.reduce(
     (sum, mod) => sum + mod.lessons.length,
     0
