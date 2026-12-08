@@ -29,8 +29,9 @@ const getCourses = async (query) => {
     ];
   }
 
-  if (category && typeof category === "string") {
-    filter.category = category;
+  if (category && typeof category === "string" && category.trim()) {
+    // case-insensitive partial match, so "web" finds "Web Development"
+    filter.category = { $regex: escapeRegex(category.trim()), $options: "i" };
   }
 
   if (tags && typeof tags === "string") {
