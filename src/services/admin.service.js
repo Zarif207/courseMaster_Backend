@@ -82,7 +82,10 @@ const reviewAssignment = async (id, payload, adminId) => {
   if (typeof grade !== "undefined") update.grade = grade;
   if (adminId) update.reviewer = adminId;
 
-  const submission = await AssignmentSubmission.findByIdAndUpdate(id, update, { new: true })
+  const submission = await AssignmentSubmission.findByIdAndUpdate(id, update, {
+    new: true,
+    runValidators: true,
+  })
     .populate("student", "name email")
     .populate("course", "title")
     .populate("reviewer", "name");
